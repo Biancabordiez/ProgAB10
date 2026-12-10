@@ -1,31 +1,33 @@
+
 window.addEventListener('load', iniciar);
 
 function iniciar() {
     iniciarMenu();
     iniciarCalculadora();
-    iniciarSelectorActividades();
     iniciarValidacionFormulario();
+    iniciarMapaSedes();
 }
 
+// MENÚ RESPONSIVE
 function iniciarMenu() {
-    const botonesMenu = document.querySelectorAll('.boton-menu');
+    const botones = document.querySelectorAll('.boton-menu');
 
-    botonesMenu.forEach(function (boton) {
+    botones.forEach(function (boton) {
         boton.addEventListener('click', function () {
-            const navegacion = boton.parentElement.querySelector('nav');
-            if (!navegacion) {
-                return;
-            }
+            const nav = boton.parentElement.querySelector('nav');
 
-            navegacion.classList.toggle('activo');
+            if (!nav) return;
+
+            nav.classList.toggle('activo');
             boton.classList.toggle('activo');
 
-            const estaAbierto = navegacion.classList.contains('activo');
-            boton.setAttribute('aria-expanded', estaAbierto ? 'true' : 'false');
+            const abierto = nav.classList.contains('activo');
+            boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
         });
     });
 }
 
+// ACTIVIDADES, HORARIOS Y PRECIOS
 const actividadesAcademia = {
     boxeo: {
         nombre: 'Boxeo recreativo',
@@ -34,34 +36,38 @@ const actividadesAcademia = {
         horario: '7:30',
         precio1: 60000,
         precio2: 70000,
-        alias: 'marcelobordiez'
+        edadMinima: 15,
+        sexo: 'todos'
     },
     kickMixtoManana: {
-        nombre: 'Kick boxing mixto (turno mañana)',
+        nombre: 'Kickboxing mixto - Turno mañana',
         sede: 'Olivos',
         dias: 'Martes y jueves',
         horario: '11:30',
         precio1: 60000,
         precio2: 70000,
-        alias: 'marcelobordiez'
+        edadMinima: 15,
+        sexo: 'todos'
     },
     kickMixtoNoche: {
-        nombre: 'Kick boxing mixto (turno noche)',
+        nombre: 'Kickboxing mixto - Turno noche',
         sede: 'Olivos',
         dias: 'Martes y jueves',
         horario: '20:00',
         precio1: 60000,
         precio2: 70000,
-        alias: 'marcelobordiez'
+        edadMinima: 15,
+        sexo: 'todos'
     },
     kickFemenino: {
-        nombre: 'Kick boxing femenino',
+        nombre: 'Kickboxing femenino',
         sede: 'Olivos',
         dias: 'Martes y jueves',
         horario: '18:00',
         precio1: 50000,
         precio2: 55000,
-        alias: 'bianca.bordiez.mp'
+        edadMinima: 14,
+        sexo: 'mujer'
     },
     tkdKidsOlivos: {
         nombre: 'Taekwon-Do Kids',
@@ -70,7 +76,9 @@ const actividadesAcademia = {
         horario: '17:15',
         precio1: 55000,
         precio2: 65000,
-        alias: 'aldubor10.mp'
+        edadMinima: 4,
+        edadMaxima: 7,
+        sexo: 'todos'
     },
     tkdInfantilesOlivos: {
         nombre: 'Taekwon-Do Infantiles',
@@ -79,16 +87,19 @@ const actividadesAcademia = {
         horario: '18:00',
         precio1: 55000,
         precio2: 65000,
-        alias: 'bianca.bordiez.mp'
+        edadMinima: 8,
+        edadMaxima: 12,
+        sexo: 'todos'
     },
     tkdJuvenilesOlivos: {
-        nombre: 'Taekwon-Do Juveniles',
+        nombre: 'Taekwon-Do Juveniles y Adultos',
         sede: 'Olivos',
         dias: 'Lunes y miércoles',
         horario: '19:00',
         precio1: 60000,
         precio2: 70000,
-        alias: 'marcelobordiez'
+        edadMinima: 13,
+        sexo: 'todos'
     },
     tkdCompetidores: {
         nombre: 'Taekwon-Do Competidores',
@@ -97,7 +108,9 @@ const actividadesAcademia = {
         horario: '20:00',
         precio1: 60000,
         precio2: 70000,
-        alias: 'marcelobordiez'
+        edadMinima: 15,
+        sexo: 'todos',
+        requiereCompetidor: true
     },
     tkdKidsMaschwitz: {
         nombre: 'Taekwon-Do Kids',
@@ -106,7 +119,9 @@ const actividadesAcademia = {
         horario: '17:15',
         precio1: 55000,
         precio2: 65000,
-        alias: 'aldubor10.mp'
+        edadMinima: 4,
+        edadMaxima: 7,
+        sexo: 'todos'
     },
     tkdInfantilesMaschwitz: {
         nombre: 'Taekwon-Do Infantiles',
@@ -115,16 +130,19 @@ const actividadesAcademia = {
         horario: '18:00',
         precio1: 55000,
         precio2: 65000,
-        alias: 'aldubor10.mp'
+        edadMinima: 8,
+        edadMaxima: 12,
+        sexo: 'todos'
     },
     tkdJuvenilesMaschwitz: {
-        nombre: 'Taekwon-Do Juveniles',
+        nombre: 'Taekwon-Do Juveniles y Adultos',
         sede: 'Ingeniero Maschwitz',
         dias: 'Martes y jueves',
         horario: '19:30',
         precio1: 60000,
         precio2: 70000,
-        alias: 'aldubor10.mp'
+        edadMinima: 13,
+        sexo: 'todos'
     }
 };
 
@@ -132,140 +150,329 @@ function formatearPesos(valor) {
     return '$' + valor.toLocaleString('es-AR');
 }
 
+// CALCULADORA Y FILTRO DE ACTIVIDADES
 function iniciarCalculadora() {
-    const calculadora = document.querySelector('#calculadora-cuota');
-    if (!calculadora) {
+    const sede = document.querySelector('#sede-cuotas');
+    const sexo = document.querySelector('#sexo-cuotas');
+    const edad = document.querySelector('#edad-cuotas');
+    const competidor = document.querySelector('#competidor-cuotas');
+    const lista = document.querySelector('#actividades-disponibles');
+    const frecuencia = document.querySelector('#frecuencia');
+    const resultado = document.querySelector('#resultado-cuota');
+    const resumen = document.querySelector('#resumen-seleccion');
+    const medioPago = document.querySelector('#medio-pago');
+    const datosAlias = document.querySelector('#datos-alias');
+    const aliasPago = document.querySelector('#alias-pago');
+    const botonCopiarAlias = document.querySelector('#copiar-alias');
+    const mensajeCopia = document.querySelector('#mensaje-copia');
+
+    if (!sede || !sexo || !edad || !lista || !frecuencia || !resultado) {
         return;
     }
 
-    const opciones = calculadora.querySelectorAll('input[name="actividades-cuota"]');
-    const frecuencia = document.querySelector('#frecuencia');
-    const medioPago = document.querySelector('#medio-pago');
-    const resultado = document.querySelector('#resultado-cuota');
-    const aliasContenedor = document.querySelector('#contenedor-alias');
-    const aliasTexto = document.querySelector('#alias-pago');
-    const copiarAlias = document.querySelector('#copiar-alias');
-    const avisoAlias = document.querySelector('#aviso-alias');
+    // Guarda las actividades seleccionadas aunque se cambie de sede.
+    let seleccionadas = [];
 
-    function actualizarCalculadora() {
-        const seleccionadas = Array.from(opciones).filter(function (opcion) {
-            return opcion.checked;
+    function actividadDisponible(actividad) {
+        const edadActual = Number(edad.value);
+
+        if (!sede.value || !sexo.value || !edad.value || edadActual < 4) {
+            return false;
+        }
+
+        if (actividad.sede !== sede.value) {
+            return false;
+        }
+
+        if (edadActual < actividad.edadMinima) {
+            return false;
+        }
+
+        if (actividad.edadMaxima && edadActual > actividad.edadMaxima) {
+            return false;
+        }
+
+        if (actividad.sexo !== 'todos' && actividad.sexo !== sexo.value) {
+            return false;
+        }
+
+        if (actividad.requiereCompetidor && competidor.value !== 'si') {
+            return false;
+        }
+
+        return true;
+    }
+
+    function actualizarLista() {
+        lista.innerHTML = '<legend>5. Actividades disponibles</legend>';
+
+        if (!sede.value || !sexo.value || !edad.value) {
+            lista.insertAdjacentHTML(
+                'beforeend',
+                '<p>Completá sede, sexo y edad para ver las actividades disponibles.</p>'
+            );
+            actualizarPrecio();
+            return;
+        }
+
+        const edadActual = Number(edad.value);
+
+        if (edadActual < 4 || edadActual > 100) {
+            lista.insertAdjacentHTML(
+                'beforeend',
+                '<p>Ingresá una edad válida para consultar las actividades.</p>'
+            );
+            actualizarPrecio();
+            return;
+        }
+
+        const disponibles = Object.entries(actividadesAcademia).filter(
+            function ([id, actividad]) {
+                return actividadDisponible(actividad);
+            }
+        );
+
+        // Si cambia la edad o el sexo, se quitan las actividades que ya no corresponden.
+        seleccionadas = seleccionadas.filter(function (id) {
+            return actividadDisponible(actividadesAcademia[id]);
         });
 
+        if (disponibles.length === 0) {
+            lista.insertAdjacentHTML(
+                'beforeend',
+                '<p>No hay actividades disponibles con los datos seleccionados.</p>'
+            );
+            actualizarPrecio();
+            return;
+        }
+
+        disponibles.forEach(function ([id, actividad]) {
+            const etiqueta = document.createElement('label');
+            const checkbox = document.createElement('input');
+
+            checkbox.type = 'checkbox';
+            checkbox.name = 'actividades-cuota';
+            checkbox.value = id;
+            checkbox.checked = seleccionadas.includes(id);
+
+            checkbox.addEventListener('change', function () {
+                if (checkbox.checked) {
+                    if (!seleccionadas.includes(id)) {
+                        seleccionadas.push(id);
+                    }
+                } else {
+                    seleccionadas = seleccionadas.filter(function (elemento) {
+                        return elemento !== id;
+                    });
+                }
+
+                actualizarPrecio();
+            });
+
+            etiqueta.appendChild(checkbox);
+
+            const texto = document.createTextNode(
+                ' ' + actividad.nombre + ' — ' +
+                actividad.dias + ' a las ' +
+                actividad.horario + ' hs'
+            );
+
+            etiqueta.appendChild(texto);
+            lista.appendChild(etiqueta);
+        });
+
+        actualizarPrecio();
+    }
+
+    function actualizarPrecio() {
         if (seleccionadas.length === 0) {
             resultado.textContent = 'Seleccioná al menos una actividad.';
-            aliasContenedor.hidden = true;
+            resumen.textContent = '';
+            frecuencia.disabled = false;
             return;
         }
 
         const esPaseLibre = seleccionadas.length >= 2;
-        let total;
-        let alias;
+        let total = 0;
 
         if (esPaseLibre) {
             total = 80000;
-            alias = 'marcelobordiez';
+            frecuencia.disabled = true;
         } else {
-            const actividad = actividadesAcademia[seleccionadas[0].value];
-            total = frecuencia.value === '2' ? actividad.precio2 : actividad.precio1;
-            alias = actividad.alias;
+            frecuencia.disabled = false;
+
+            const actividad = actividadesAcademia[seleccionadas[0]];
+
+            total = frecuencia.value === '1'
+                ? actividad.precio1
+                : actividad.precio2;
         }
 
-        resultado.textContent = formatearPesos(total) + ' por mes' +
-            (esPaseLibre ? ' — Pase libre (2 o más actividades)' : '');
+        resultado.textContent = formatearPesos(total) + ' por mes';
 
-        if (medioPago.value === 'mercadopago') {
-            aliasContenedor.hidden = false;
-            aliasTexto.textContent = alias;
-            avisoAlias.textContent = esPaseLibre
-                ? 'Para el pase libre se utiliza siempre este alias.'
-                : 'Alias de Mercado Pago correspondiente a la actividad seleccionada.';
-        } else {
-            aliasContenedor.hidden = true;
-            avisoAlias.textContent = 'Pago en efectivo en la administración de la sede.';
-        }
-
-        frecuencia.disabled = esPaseLibre;
         if (esPaseLibre) {
-            frecuencia.value = '2';
+            resultado.textContent += ' — Pase libre';
+        }
+
+        const nombres = seleccionadas.map(function (id) {
+            const actividad = actividadesAcademia[id];
+            return actividad.nombre + ' (' + actividad.sede + ')';
+        });
+
+        resumen.textContent = 'Actividades seleccionadas: ' + nombres.join(' / ');
+
+        if (esPaseLibre) {
+            resumen.textContent += '. El pase libre incluye dos o más actividades.';
         }
     }
 
-    opciones.forEach(function (opcion) {
-        opcion.addEventListener('change', actualizarCalculadora);
-    });
-    frecuencia.addEventListener('change', actualizarCalculadora);
-    medioPago.addEventListener('change', actualizarCalculadora);
+    sede.addEventListener('change', actualizarLista);
+    sexo.addEventListener('change', actualizarLista);
+    edad.addEventListener('input', actualizarLista);
+    edad.addEventListener('change', actualizarLista);
+    competidor.addEventListener('change', actualizarLista);
+    frecuencia.addEventListener('change', actualizarPrecio);
 
-    if (copiarAlias) {
-        copiarAlias.addEventListener('click', async function () {
-            try {
-                await navigator.clipboard.writeText(aliasTexto.textContent);
-                avisoAlias.textContent = 'Alias copiado.';
-            } catch (error) {
-                avisoAlias.textContent = 'No se pudo copiar automáticamente. Seleccioná y copiá el alias.';
-            }
-        });
+    actualizarLista();
+
+
+// DETERMINAR EL ALIAS SEGÚN LA ACTIVIDAD
+function obtenerAlias() {
+
+    // Pase libre: dos o más actividades
+    if (seleccionadas.length >= 2) {
+        return 'marcelobordiez';
     }
 
-    actualizarCalculadora();
+    const actividad = seleccionadas[0];
+
+    // Actividades a cargo de Marcelo
+    if (
+        ['boxeo', 'kickMixtoManana', 'kickMixtoNoche',
+         'tkdJuvenilesOlivos', 'tkdCompetidores'].includes(actividad)
+    ) {
+        return 'marcelobordiez';
+    }
+
+    // Actividades a cargo de Bianca
+    if (
+        ['kickFemenino', 'tkdInfantilesOlivos'].includes(actividad)
+    ) {
+        return 'bianca.bordiez.mp';
+    }
+
+    // Actividades a cargo de Aldana
+    if (
+        ['tkdKidsOlivos', 'tkdKidsMaschwitz',
+         'tkdInfantilesMaschwitz', 'tkdJuvenilesMaschwitz'].includes(actividad)
+    ) {
+        return 'aldubor10.mp';
+    }
+
+    return '';
 }
 
-function iniciarSelectorActividades() {
-    const selector = document.querySelector('#selector-actividad');
-    if (!selector) {
+
+// MOSTRAR U OCULTAR EL ALIAS
+function actualizarAlias() {
+
+    if (!datosAlias || !medioPago || !aliasPago) {
         return;
     }
 
-    const detalle = document.querySelector('#detalle-actividad');
-    const reservar = document.querySelector('#reservar-actividad');
+    if (
+        medioPago.value !== 'mercado-pago' ||
+        seleccionadas.length === 0
+    ) {
+        datosAlias.hidden = true;
+        return;
+    }
 
-    function mostrarDetalle() {
-        const actividad = actividadesAcademia[selector.value];
+    const alias = obtenerAlias();
 
-        if (!actividad) {
-            detalle.textContent = 'Elegí una actividad para consultar los días, el horario y la sede.';
-            reservar.removeAttribute('href');
-            reservar.classList.add('boton-deshabilitado');
+    if (!alias) {
+        datosAlias.hidden = true;
+        return;
+    }
+
+    aliasPago.textContent = alias;
+    datosAlias.hidden = false;
+
+    actualizarAlias();
+}
+
+
+// CAMBIO DEL MEDIO DE PAGO
+if (medioPago) {
+    medioPago.addEventListener('change', actualizarAlias);
+}
+
+
+// COPIAR ALIAS
+if (botonCopiarAlias) {
+
+    botonCopiarAlias.addEventListener('click', async function () {
+
+        const alias = obtenerAlias();
+
+        if (!alias) {
             return;
         }
 
-        detalle.innerHTML = '<strong>' + actividad.nombre + '</strong><br>' +
-            '<span>Sede:</span> ' + actividad.sede + '<br>' +
-            '<span>Días:</span> ' + actividad.dias + '<br>' +
-            '<span>Horario:</span> ' + actividad.horario + ' hs';
-        reservar.href = 'contacto.html?actividad=' + encodeURIComponent(selector.value) +
-            '&sede=' + encodeURIComponent(actividad.sede);
-        reservar.classList.remove('boton-deshabilitado');
-    }
+        try {
 
-    selector.addEventListener('change', mostrarDetalle);
-    mostrarDetalle();
+            await navigator.clipboard.writeText(alias);
+
+            mensajeCopia.textContent = 'Alias copiado correctamente.';
+
+        } catch (error) {
+
+            mensajeCopia.textContent =
+                'No se pudo copiar automáticamente. Seleccioná el alias y copialo.';
+
+        }
+
+    });
+
 }
 
+}
+
+// VALIDACIÓN DEL FORMULARIO DE CONTACTO
 function iniciarValidacionFormulario() {
     const formulario = document.querySelector('.form-contacto');
+
     if (!formulario) {
         return;
     }
 
-    const campos = formulario.querySelectorAll('input[required], select[required], textarea[required]');
+    const campos = formulario.querySelectorAll(
+        'input[required], select[required], textarea[required]'
+    );
 
     function validarCampo(campo) {
-        const esValido = campo.checkValidity();
-        campo.classList.toggle('campo-invalido', !esValido);
-        campo.classList.toggle('campo-valido', esValido && campo.value.trim() !== '');
-        campo.setAttribute('aria-invalid', esValido ? 'false' : 'true');
-        return esValido;
+        const valido = campo.checkValidity();
+
+        campo.classList.toggle('campo-invalido', !valido);
+        campo.classList.toggle(
+            'campo-valido',
+            valido && campo.value.trim() !== ''
+        );
+
+        campo.setAttribute('aria-invalid', valido ? 'false' : 'true');
+
+        return valido;
     }
 
     campos.forEach(function (campo) {
         campo.addEventListener('input', function () {
             validarCampo(campo);
         });
+
         campo.addEventListener('change', function () {
             validarCampo(campo);
         });
+
         campo.addEventListener('blur', function () {
             validarCampo(campo);
         });
@@ -283,20 +490,20 @@ function iniciarValidacionFormulario() {
         if (!formularioValido) {
             evento.preventDefault();
         } else {
-            // El formulario todavía no tiene un servidor que reciba los datos.
-            // Evitamos que parezca que la solicitud se envió realmente.
             evento.preventDefault();
             alert('¡Formulario validado! Para recibir solicitudes reales, falta conectarlo a un servicio o servidor.');
         }
     });
 
+    // Recupera la actividad y la sede si llega desde otra página.
     const parametros = new URLSearchParams(window.location.search);
     const actividad = parametros.get('actividad');
     const sede = parametros.get('sede');
+
     const campoActividad = document.querySelector('#actividad');
     const campoSede = document.querySelector('#sede');
 
-    const equivalenciasActividad = {
+    const equivalencias = {
         tkdKidsOlivos: 'tkd-kids',
         tkdKidsMaschwitz: 'tkd-kids',
         tkdInfantilesOlivos: 'tkd-infantiles',
@@ -310,11 +517,181 @@ function iniciarValidacionFormulario() {
         boxeo: 'boxeo'
     };
 
-    if (actividad && campoActividad && equivalenciasActividad[actividad]) {
-        campoActividad.value = equivalenciasActividad[actividad];
+    if (actividad && campoActividad && equivalencias[actividad]) {
+        campoActividad.value = equivalencias[actividad];
     }
 
     if (sede && campoSede) {
-        campoSede.value = sede.toLowerCase().includes('olivos') ? 'olivos' : 'maschwitz';
+        campoSede.value = sede.toLowerCase().includes('olivos')
+            ? 'olivos'
+            : 'maschwitz';
     }
 }
+
+// MAPA DE SEDES: consulta las direcciones a la API de Nominatim.
+function iniciarMapaSedes() {
+
+    const contenedorMapa = document.querySelector('#mapa-academia');
+    const estado = document.querySelector('#estado-mapa');
+    const botones = document.querySelectorAll('.btn-ubicacion');
+
+    if (!contenedorMapa || !estado || botones.length === 0) return;
+
+    if (typeof L === 'undefined') {
+        estado.textContent = 'No se pudo cargar el mapa. Revisá tu conexión a internet.';
+        return;
+    }
+
+    const mapa = L.map('mapa-academia');
+
+   
+    
+    L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 19,
+            attribution:
+                'Powered by <a href="https://www.esri.com/">Esri</a> | ' +
+                'Sources: Esri, HERE, Garmin, USGS, ' +
+                '© OpenStreetMap contributors, and the GIS User Community'
+        }
+    ).addTo(mapa);
+
+
+
+    mapa.setView([-34.4, -58.7], 10);
+
+    const sedes = {
+        olivos: {
+            nombre: 'Sede Olivos - Club Unión de Olivos',
+            direccion: 'Domingo Faustino Sarmiento 3551, Olivos, Buenos Aires, Argentina'
+        },
+
+        maschwitz: {
+            nombre: 'Sede Ingeniero Maschwitz',
+            direccion: 'Santa Fe 640, Ingeniero Maschwitz, Buenos Aires, Argentina'
+        }
+    };
+
+    const ubicacionesGuardadas = {};
+    let marcadorActual = null;
+    let ultimaConsulta = 0;
+
+    // Consulta la API y obtiene las coordenadas de la dirección.
+    async function obtenerCoordenadas(sede) {
+
+        if (ubicacionesGuardadas[sede]) {
+            return ubicacionesGuardadas[sede];
+        }
+
+        // Espera para respetar el límite de consultas de Nominatim.
+        const espera = Math.max(0, 1100 - (Date.now() - ultimaConsulta));
+
+        if (espera > 0) {
+            await new Promise(function (resolver) {
+                window.setTimeout(resolver, espera);
+            });
+        }
+
+        const parametros = new URLSearchParams({
+            q: sedes[sede].direccion,
+            format: 'jsonv2',
+            limit: '1',
+            countrycodes: 'ar'
+        });
+
+        ultimaConsulta = Date.now();
+
+        const respuesta = await fetch(
+            'https://nominatim.openstreetmap.org/search?' + parametros.toString(),
+            {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            }
+        );
+
+        if (!respuesta.ok) {
+            throw new Error('La búsqueda de la dirección no está disponible.');
+        }
+
+        const datos = await respuesta.json();
+
+        if (!datos.length) {
+            throw new Error('No se encontró la dirección. Podés usar el enlace Cómo llegar.');
+        }
+
+        const coordenadas = {
+            latitud: Number(datos[0].lat),
+            longitud: Number(datos[0].lon),
+            nombreEncontrado: datos[0].display_name
+        };
+
+        ubicacionesGuardadas[sede] = coordenadas;
+
+        return coordenadas;
+    }
+
+    // Escucha los clics de los botones de cada sede.
+    botones.forEach(function (boton) {
+
+        boton.addEventListener('click', async function () {
+
+            const sede = boton.dataset.sede;
+
+            if (!sedes[sede]) return;
+
+            botones.forEach(function (otroBoton) {
+                otroBoton.disabled = true;
+            });
+
+            estado.textContent = 'Buscando la ubicación de ' + sedes[sede].nombre + '...';
+
+            try {
+
+                const ubicacion = await obtenerCoordenadas(sede);
+
+                const punto = [
+                    ubicacion.latitud,
+                    ubicacion.longitud
+                ];
+
+                mapa.setView(punto, 16);
+
+                if (marcadorActual) {
+                    mapa.removeLayer(marcadorActual);
+                }
+
+                marcadorActual = L.marker(punto).addTo(mapa);
+
+                marcadorActual.bindPopup(
+                    '<strong>' + sedes[sede].nombre + '</strong><br>' +
+                    sedes[sede].direccion
+                ).openPopup();
+
+                estado.textContent = 'Ubicación encontrada: ' + sedes[sede].direccion;
+
+                window.setTimeout(function () {
+                    mapa.invalidateSize();
+                }, 100);
+
+            } catch (error) {
+
+                estado.textContent = error.message ||
+                    'Ocurrió un error al consultar la ubicación.';
+
+            } finally {
+
+                botones.forEach(function (otroBoton) {
+                    otroBoton.disabled = false;
+                });
+
+            }
+
+        });
+
+    });
+
+}
+

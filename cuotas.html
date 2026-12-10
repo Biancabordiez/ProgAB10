@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consultá las actividades, horarios y cuotas de Academia Bordiez - Old School.">
+    <title>Cuotas y horarios | Academia Bordiez - Old School</title>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+    <!-- ENCABEZADO Y MENÚ -->
+    <header>
+        <div class="contenedor-header">
+
+            <a href="index.html">
+                <img
+                    src="img/Bordiez - Logo AB10.png"
+                    alt="Logo Academia Bordiez"
+                    class="logo"
+                >
+            </a>
+
+            <button
+                class="boton-menu"
+                type="button"
+                aria-label="Abrir menú"
+                aria-expanded="false"
+            >
+                ☰
+            </button>
+
+            <nav>
+                <ul>
+                    <li><a href="./index.html">Inicio</a></li>
+                    <li><a href="servicios.html">Disciplinas</a></li>
+                    <li><a href="sedes.html">Nuestras sedes</a></li>
+                    <li><a href="cuotas.html" class="activo">Cuotas y horarios</a></li>
+                    <li><a href="contacto.html">Contacto y Clase Gratis</a></li>
+                </ul>
+            </nav>
+
+        </div>
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenedor-principal">
+
+        <section class="seccion-calculadora" id="selector-cuotas">
+
+            <h1 class="titulo-seccion-cuotas">
+                Cuotas y horarios
+            </h1>
+
+            <p>
+                Conocé nuestras actividades, consultá los horarios
+                y calculá tu cuota mensual.
+            </p>
+
+
+            <!-- DATOS PARA FILTRAR ACTIVIDADES -->
+            <div class="pasos-selector">
+
+                <div class="campo-form">
+                    <label for="sede-cuotas">
+                        1. Elegí la sede
+                    </label>
+
+                    <select id="sede-cuotas" required>
+                        <option value="">Seleccioná una sede</option>
+                        <option value="Olivos">Olivos</option>
+                        <option value="Ingeniero Maschwitz">
+                            Ingeniero Maschwitz
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="campo-form">
+                    <label for="sexo-cuotas">
+                        2. Seleccioná tu sexo
+                    </label>
+
+                    <select id="sexo-cuotas" required>
+                        <option value="">Seleccioná una opción</option>
+                        <option value="mujer">Mujer</option>
+                        <option value="hombre">Hombre</option>
+                    </select>
+                </div>
+
+
+                <div class="campo-form">
+                    <label for="edad-cuotas">
+                        3. ¿Cuántos años tenés?
+                    </label>
+
+                    <input
+                        type="number"
+                        id="edad-cuotas"
+                        min="4"
+                        max="100"
+                        placeholder="Ingresá tu edad"
+                        required
+                    >
+                </div>
+
+
+                <div class="campo-form">
+                    <label for="competidor-cuotas">
+                        4. ¿Sos competidor/a?
+                    </label>
+
+                    <select id="competidor-cuotas">
+                        <option value="no">No</option>
+                        <option value="si">Sí</option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <!-- ACTIVIDADES DISPONIBLES -->
+            <fieldset
+                class="lista-actividades"
+                id="actividades-disponibles"
+            >
+                <legend>5. Actividades disponibles</legend>
+
+                <p>
+                    Completá los datos anteriores para consultar
+                    las actividades disponibles.
+                </p>
+            </fieldset>
+
+
+            <!-- INFORMACIÓN DEL PASE LIBRE -->
+            <p class="nota-selector">
+                Podés seleccionar más de una actividad, incluso
+                si pertenecen a sedes diferentes.
+            </p>
+
+
+            <!-- FRECUENCIA -->
+            <div class="campo-form">
+
+                <label for="frecuencia">
+                    6. Frecuencia semanal
+                </label>
+
+                <select id="frecuencia">
+                    <option value="1">1 vez por semana</option>
+                    <option value="2" selected>
+                        2 veces por semana
+                    </option>
+                </select>
+
+            </div>
+
+
+            
+<!-- RESULTADO DEL CÁLCULO -->
+<div class="resultado-box" aria-live="polite">
+
+    <strong>Tu cuota mensual:</strong>
+
+    <p id="resultado-cuota">
+        Seleccioná al menos una actividad.
+    </p>
+
+    <p id="resumen-seleccion"></p>
+
+</div>
+
+<!-- MEDIO DE PAGO -->
+<div class="campo-form medio-pago">
+
+    <label for="medio-pago">
+        7. Elegí el medio de pago
+    </label>
+
+    <select id="medio-pago">
+        <option value="">Seleccioná un medio de pago</option>
+        <option value="efectivo">Efectivo</option>
+        <option value="mercado-pago">Mercado Pago</option>
+    </select>
+
+</div>
+
+<!-- INFORMACIÓN DE MERCADO PAGO -->
+<div id="datos-alias" class="resultado-box" hidden aria-live="polite">
+
+    <strong>Alias de Mercado Pago</strong>
+
+    <p>Realizá el pago al siguiente alias:</p>
+
+    <p id="alias-pago"></p>
+
+    <button type="button" id="copiar-alias" class="btn-cta">
+        Copiar alias
+    </button>
+
+    <p id="mensaje-copia" aria-live="polite"></p>
+
+</div>
+
+
+
+            <p class="nota-selector">
+                Al seleccionar dos o más actividades, accedés al
+                pase libre mensual de $80.000.
+            </p>
+
+
+            <!-- ACCESO A CLASE GRATIS -->
+            <div class="cta-reserva-cuotas">
+
+                <p>
+                    ¿Querés conocer la academia y probar una clase?
+                </p>
+
+                <a href="contacto.html" class="btn-cta">
+                    Reservar una clase gratis
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- PIE DE PÁGINA -->
+    <footer>
+        <div class="Contenedor-footer">
+
+            <p>
+                &copy; 2026 Academia Bordiez - Old School.
+                Olivos y Maschwitz.
+            </p>
+
+        </div>
+    </footer>
+
+
+    <!-- JAVASCRIPT EXTERNO -->
+    <script src="recursos/funciones.js"></script>
+
+</body>
+</html>
